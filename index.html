@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#173b68">
+<title>大学受験 逆算型学習計画</title>
+<style>
+:root{--navy:#173b68;--blue:#2466a5;--bg:#f3f6fa;--line:#d9e1ea;--muted:#607187;--green:#18794e;--red:#b42318}
+*{box-sizing:border-box}html{font-size:16px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:#172536;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;line-height:1.5}
+header{background:var(--navy);color:white;padding:22px 16px 20px;padding-top:max(22px,env(safe-area-inset-top))}
+header h1{font-size:1.35rem;margin:0 0 4px}header p{font-size:.88rem;margin:0;color:#e0ebf7}
+main{max-width:900px;margin:0 auto;padding:14px 12px 40px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;margin:0 0 14px;box-shadow:0 2px 9px #173b680c}
+h2{font-size:1.12rem;color:var(--navy);margin:0 0 13px}
+h3{font-size:1rem;margin:0;color:var(--navy)}
+button{font:inherit;font-weight:650;border:0;border-radius:10px;padding:12px 15px;min-height:46px;background:var(--blue);color:white;cursor:pointer;touch-action:manipulation}
+button.secondary{background:#edf3f9;color:var(--navy);border:1px solid #cbd8e6}
+button.danger{background:#fff0ef;color:var(--red);border:1px solid #f0c7c3}
+button:disabled{opacity:.45}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+input{font:inherit;font-size:16px;width:100%;min-height:46px;padding:10px 11px;margin-top:5px;border:1px solid #bdc9d6;border-radius:9px;background:#fff;color:#172536}
+label{font-size:.84rem;font-weight:650;color:#40536a;display:block;min-width:0}
+.material{border:1px solid var(--line);border-radius:12px;padding:13px;margin:0 0 12px}
+.rowhead,.actions,.between{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:12px}
+.wide{grid-column:1/-1}
+.actions{margin-top:12px}.actions button{flex:1}
+.note{font-size:.8rem;color:var(--muted);margin:7px 0}
+.message{margin-top:11px;padding:10px 12px;border-radius:9px;background:#edf4fb;color:#244d76;font-size:.9rem}
+.message.error{background:#fff0ef;color:#a32119}
+.hidden{display:none!important}
+.cards{display:grid;grid-template-columns:1fr;gap:10px}
+.card{border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.metric{background:#f4f7fa;border-radius:8px;padding:8px;min-width:0}
+.metric small{display:block;color:var(--muted);font-size:.75rem}.metric strong{font-size:1rem;overflow-wrap:anywhere}
+.track{height:10px;background:#e7edf3;border-radius:20px;overflow:hidden}.fill{height:100%;background:#238458}
+.status{font-size:.78rem;font-weight:700;border-radius:30px;padding:4px 9px;background:#edf1f5;white-space:nowrap}
+.status.done{background:#e7f5ed;color:#17633e}.status.late{background:#fff0ef;color:#a32119}.status.active{background:#fff3df;color:#875000}
+details{border:1px solid var(--line);border-radius:11px;margin:10px 0;background:white}
+summary{padding:13px;font-weight:700;color:var(--navy);cursor:pointer}
+.tablewrap{overflow-x:auto;padding:0 10px 12px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:570px;font-size:.84rem}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:#f4f7fa}.actual{width:105px;min-height:40px;margin:0;padding:7px}
+.empty{color:var(--muted);font-size:.9rem}
+footer{text-align:center;color:var(--muted);font-size:.78rem;padding:8px}
+@media(min-width:650px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.fields{grid-template-columns:repeat(3,minmax(0,1fr))}.wide{grid-column:span 2}}
+@media print{body{background:white}header{background:white;color:black;border-bottom:1px solid #333}header p{color:#333}main{max-width:none}.panel,.card,details{box-shadow:none;break-inside:avoid}.no-print,button{display:none!important}details:not([open]) .tablewrap{display:block}.cards{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>大学受験・逆算型学習計画</h1><p>教材と学習期間から日別目標を作成し、毎日の実績を記録します。</p></header>
+<main>
+<section id="dashboardPanel" class="panel hidden">
+ <div class="between"><h2>進捗ダッシュボード</h2><span id="countLabel" class="note"></span></div>
+ <div id="dashboard" class="cards"></div>
+</section>
+<section class="panel">
+ <h2>教材登録・設定</h2>
+ <div id="materials">
+  <div class="material">
+   <div class="rowhead"><h3>教材 1</h3></div>
+   <div class="fields">
+    <label class="wide">教材名<input type="text" value="新しい教材" aria-label="教材名"></label>
+    <label>総ページ数<input type="number" min="1" value="100" aria-label="総ページ数"></label>
+    <label>開始日<input type="date" aria-label="開始日"></label>
+    <label>終了予定日<input type="date" aria-label="終了予定日"></label>
+    <label class="wide">1日の目標ページ数（任意）<input type="number" min="0.01" step="any" placeholder="空欄なら自動計算" aria-label="1日の目標ページ数"></label>
+   </div>
+  </div>
+ </div>
+ <div class="actions no-print"><button type="button" class="secondary" id="add">＋ 教材を追加</button><button type="button" id="make">計画を作成</button></div>
+ <div id="message" role="status" aria-live="polite"></div>
+</section>
+<section id="dailyPanel" class="panel hidden"><h2>日別進捗入力</h2><p class="note">実績ページ数を入力すると、累計とダッシュボードが更新されます。</p><div id="daily"></div></section>
+<section class="panel no-print">
+ <h2>保存・印刷</h2>
+ <div class="actions"><button type="button" class="secondary" id="save">保存</button><button type="button" class="secondary" id="print">印刷・PDF保存</button><button type="button" class="danger" id="reset">すべてリセット</button></div>
+ <p id="saveInfo" class="note" aria-live="polite">入力内容はこのブラウザ内に保存されます。</p>
+</section>
+<footer>このアプリは単一HTMLファイルで動作します。保存データは同じ端末・同じブラウザ内のみで利用できます。</footer>
+</main>
+<script>
+(function(){
+'use strict';
+var KEY='exam_reverse_planner_iphone_v2', items=[], planned=false, nextId=1;
+var $=function(id){return document.getElementById(id);};
+function isoToday(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function pad(n){return String(n).padStart(2,'0');}
+function plusMonth(s){var d=new Date(s+'T12:00:00'),day=d.getDate();d.setMonth(d.getMonth()+1);if(d.getDate()<day)d.setDate(0);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function dateAt(s,n){var d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function diff(a,b){return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000);}
+function esc(v){return String(v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fresh(){var t=isoToday();return {id:String(nextId++),name:'新しい教材',total:'100',start:t,end:plusMonth(t),daily:'',actuals:{}};}
+function say(t,error){$('message').textContent=t;$('message').className='message'+(error?' error':'');}
+function persist(show){try{localStorage.setItem(KEY,JSON.stringify({items:items,planned:planned,nextId:nextId}));if(show)$('saveInfo').textContent='保存しました。';return true;}catch(e){$('saveInfo').textContent='保存できません。プライベートブラウズやストレージ設定をご確認ください。';return false;}}
+function restore(){try{var raw=localStorage.getItem(KEY);if(!raw){items=[fresh()];return;}var d=JSON.parse(raw);if(!d||!Array.isArray(d.items))throw Error('invalid');items=d.items.slice(0,10);if(!items.length)items=[fresh()];items=items.map(function(m){m.actuals=m.actuals&&typeof m.actuals==='object'?m.actuals:{};return m;});planned=!!d.planned;nextId=Math.max(Number(d.nextId)||1,items.length+1);}catch(e){items=[fresh()];planned=false;$('saveInfo').textContent='以前の保存データを読み込めなかったため、新規状態で起動しました。';}}
+function validate(){for(var i=0;i<items.length;i++){var m=items[i],n='教材'+(i+1);if(!m.name||!m.name.trim())return n+'の教材名を入力してください。';if(!m.total||!isFinite(+m.total)||+m.total<=0)return n+'の総ページ数を1以上で入力してください。';if(!m.start||!m.end)return n+'の開始日と終了予定日を入力してください。';if(diff(m.start,m.end)<0)return n+'の終了予定日が開始日より前です。';if(m.daily!==''&&(!isFinite(+m.daily)||+m.daily<=0))return n+'の1日の目標は正の数か空欄にしてください。';}return '';}
+function plan(m){var total=Math.round(+m.total*100)/100,count=diff(m.start,m.end)+1,per=m.daily===''?total/count:+m.daily,assigned=Math.min(total,per*count),cents=Math.round(assigned*100),base=Math.floor(cents/count),rem=cents-base*count,targets=[];for(var i=0;i<count;i++)targets.push((base+(i<rem?1:0))/100);return {total:total,count:count,targets:targets};}
+function sum(m){return Object.keys(m.actuals||{}).reduce(function(a,k){return a+(+m.actuals[k]>0?+m.actuals[k]:0);},0);}
+function stats(m){var p=plan(m),actual=sum(m),done=Math.min(actual,p.total),left=Math.max(0,p.total-done),today=isoToday(),days=Math.max(0,diff(today,m.end)+1),status=done>=p.total?'完了':today>m.end?'期限超過':today<m.start&&actual===0?'未開始':actual>0?'進行中':'未開始';return {p:p,actual:actual,left:left,rate:p.total?Math.min(100,done/p.total*100):0,days:days,need:days?left/days:left,status:status};}
+function renderSettings(){
+ var root=$('materials');root.innerHTML='';
+ items.forEach(function(m,i){var box=document.createElement('div');box.className='material';box.innerHTML='<div class="rowhead"><h3>教材 '+(i+1)+'</h3><button type="button" class="danger remove" data-id="'+esc(m.id)+'" '+(items.length===1?'disabled':'')+'>削除</button></div><div class="fields"><label class="wide">教材名<input data-f="name" data-id="'+esc(m.id)+'" type="text" maxlength="80" value="'+esc(m.name)+'"></label><label>総ページ数<input data-f="total" data-id="'+esc(m.id)+'" type="number" min="1" step="1" value="'+esc(m.total)+'"></label><label>開始日<input data-f="start" data-id="'+esc(m.id)+'" type="date" value="'+esc(m.start)+'"></label><label>終了予定日<input data-f="end" data-id="'+esc(m.id)+'" type="date" value="'+esc(m.end)+'"></label><label class="wide">1日の目標ページ数（任意）<input data-f="daily" data-id="'+esc(m.id)+'" type="number" min="0.01" step="any" value="'+esc(m.daily)+'" placeholder="空欄なら自動計算"></label></div>';root.appendChild(box);});
+ $('add').disabled=items.length>=10;$('add').classList.toggle('hidden',items.length>=10);
+}
+function renderDashboard(){
+ $('dashboardPanel').classList.toggle('hidden',!planned);if(!planned)return;
+ $('dashboard').innerHTML='';$('countLabel').textContent=items.length+'教材';
+ items.forEach(function(m){var s=stats(m),c=document.createElement('article');c.className='card';var cls=s.status==='完了'?'done':s.status==='期限超過'?'late':s.status==='進行中'?'active':'';c.innerHTML='<div class="rowhead"><h3>'+esc(m.name)+'</h3><span class="status '+cls+'">'+s.status+'</span></div><div class="metrics"><div class="metric"><small>総ページ数</small><strong>'+s.p.total+' p</strong></div><div class="metric"><small>残りページ数</small><strong>'+s.left.toFixed(1)+' p</strong></div><div class="metric"><small>終了日まで</small><strong>'+s.days+' 日</strong></div><div class="metric"><small>必要な1日あたり</small><strong>'+s.need.toFixed(1)+' p</strong></div></div><div class="between"><small>達成率</small><strong>'+s.rate.toFixed(1)+'%</strong></div><div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+s.rate.toFixed(1)+'"><div class="fill" style="width:'+s.rate+'%"></div></div><p class="note">実績 '+s.actual.toFixed(1)+' / '+s.p.total+' ページ</p>'; $('dashboard').appendChild(c);});
+}
+function renderDaily(){
+ $('dailyPanel').classList.toggle('hidden',!planned);if(!planned)return;$('daily').innerHTML='';
+ items.forEach(function(m){var p=plan(m),det=document.createElement('details');det.innerHTML='<summary>'+esc(m.name)+'　('+p.count+'日間)</summary><div class="tablewrap"><table><thead><tr><th>日付</th><th>目標</th><th>実績入力</th><th>累計</th><th>状態</th></tr></thead><tbody></tbody></table></div>';var body=det.querySelector('tbody'),acc=0;
+ p.targets.forEach(function(t,i){var date=dateAt(m.start,i),raw=m.actuals[date]===undefined?'':m.actuals[date],v=+raw||0;acc+=v;var state=v>=t?'達成':v>0?'進行中':date<isoToday()?'未達':'未入力',tr=document.createElement('tr');tr.innerHTML='<td>'+date+'</td><td>'+t.toFixed(2).replace(/\.?0+$/,'')+' p</td><td><input class="actual" type="number" min="0" step="any" inputmode="decimal" aria-label="'+esc(m.name)+' '+date+'の実績" data-a="'+esc(m.id)+'" data-date="'+date+'" value="'+esc(raw)+'" placeholder="0"></td><td>'+acc.toFixed(2).replace(/\.?0+$/,'')+' p</td><td>'+state+'</td>';body.appendChild(tr);});$('daily').appendChild(det);});
+}
+function render(){renderSettings();renderDashboard();renderDaily();}
+$('materials').addEventListener('input',function(e){var f=e.target.dataset.f;if(!f)return;var m=items.find(function(x){return x.id===e.target.dataset.id;});if(!m)return;m[f]=e.target.value;persist(false);if(planned){renderDashboard();}});
+$('materials').addEventListener('click',function(e){if(!e.target.classList.contains('remove'))return;items=items.filter(function(m){return m.id!==e.target.dataset.id;});planned=false;render();persist(false);say('教材を削除しました。内容を確認して「計画を作成」を押してください。');});
+$('add').addEventListener('click',function(){if(items.length>=10)return;items.push(fresh());renderSettings();persist(false);});
+$('make').addEventListener('click',function(){var err=validate();if(err){say(err,true);return;}planned=true;renderDashboard();renderDaily();persist(false);say('計画を作成しました。下の日別進捗から実績を入力できます。');window.scrollTo(0,0);});
+$('daily').addEventListener('input',function(e){if(!e.target.dataset.a)return;var m=items.find(function(x){return x.id===e.target.dataset.a;});if(!m)return;var v=e.target.value;if(v!==''&&(+v<0||!isFinite(+v)))return;m.actuals[e.target.dataset.date]=v;persist(false);renderDashboard();var det=e.target.closest('details'),rows=det.querySelectorAll('tbody tr'),acc=0;rows.forEach(function(tr){var inp=tr.querySelector('input'),n=+inp.value||0,t=+tr.children[1].textContent;acc+=n;tr.children[3].textContent=acc.toFixed(2).replace(/\.?0+$/,'')+' p';tr.children[4].textContent=n>=t?'達成':n>0?'進行中':inp.dataset.date<isoToday()?'未達':'未入力';});});
+$('save').addEventListener('click',function(){persist(true);});
+$('print').addEventListener('click',function(){window.print();});
+$('reset').addEventListener('click',function(){if(!window.confirm('教材と実績をすべて削除します。よろしいですか？'))return;try{localStorage.removeItem(KEY);}catch(e){}items=[fresh()];planned=false;render();$('saveInfo').textContent='リセットしました。';say('初期状態に戻しました。');});
+restore();render();
+})();
+</script>
+</body>
+</html>
